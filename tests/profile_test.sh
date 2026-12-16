@@ -216,4 +216,48 @@ expect_failure_contains \
   "--hf-token-file is supported only for SGLang and vLLM model downloads" \
   ./install.sh --data-dir / --profile qwen38-unsloth-gguf-q4 --hf-token-file / --check-only
 
+while IFS='|' read -r profile runtime checkpoint gpus; do
+  expect_failure_contains \
+    "$profile selects the pinned checkpoint and GPU count" \
+    "Selected profile $profile: $runtime, $checkpoint, ${gpus}x NVIDIA GPU, 32768-token context." \
+    ./install.sh --data-dir / --profile "$profile" --check-only
+done <<'PINS'
+qwen4-35b-a3b-fp8|vllm|Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e|1
+qwen4-35b-a3b-bf16|vllm|Qwen/Qwen4-35B-A3B@c93e56b88723044caa5fb44d752795e41f7a0cc8|1
+qwen4-35b-a3b-nvfp4|sglang|RadixArk/Qwen4-35B-A3B-NVFP4@b5e5f103d0413640b83981af5b9cb932fd0e6d53|1
+qwen4-35b-a3b-unsloth-gguf-q4|llamacpp|unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad|1
+qwen4-35b-a3b-unsloth-gguf-q6|llamacpp|unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad|1
+qwen4-35b-a3b-unsloth-gguf-q8|llamacpp|unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad|1
+deepseek-v4.1-flash-1214|vllm|deepseek-ai/DeepSeek-V4.1-Flash-1214@1589ebaad349c28fa53ee02584ff0b48c1728522|8
+amazon-ergo-mxfp4|vllm|Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26|8
+ling-3.2-flash|sglang|inclusionAI/Ling-3.2-flash@e3042e5f03c61d012b1574a0956bb03b16f464fc|8
+inkling-2-small|vllm|thinkingmachines/Inkling-2-Small@885d78bfca61a7e9a498e33cfa7ad35850533b8c|4
+inkling-2-small-mxfp8|vllm|thinkingmachines/Inkling-2-Small-MXFP8@14f2cb29a5d0f4c1fda8f645fa339e936c2147a2|8
+inkling-2-mini|sglang|thinkingmachines/Inkling-2-Mini@5703cc202c340ac1bfcaa761345d5fd4cfc1d21c|1
+PINS
+
+for profile in qwen4-35b-a3b-fp8 qwen4-35b-a3b-bf16 inkling-2-small inkling-2-small-mxfp8; do
+  expect_failure_contains \
+    "$profile accepts SGLang" "Selected profile $profile: sglang," \
+    ./install.sh --data-dir / --profile "$profile" --runtime sglang --check-only
+done
+
+expect_failure_contains \
+  "Ling 3.2 accepts vLLM" "Selected profile ling-3.2-flash: vllm," \
+  ./install.sh --data-dir / --profile ling-3.2-flash --runtime vllm --check-only
+
+while IFS='|' read -r profile allowed rejected; do
+  expect_failure_contains \
+    "$profile rejects $rejected" "Profile $profile supports runtime(s) $allowed; received $rejected." \
+    ./install.sh --data-dir / --profile "$profile" --runtime "$rejected" --check-only
+done <<'RUNTIMES'
+qwen4-35b-a3b-nvfp4|sglang|vllm
+qwen4-35b-a3b-unsloth-gguf-q4|llamacpp|sglang
+qwen4-35b-a3b-unsloth-gguf-q6|llamacpp|vllm
+qwen4-35b-a3b-unsloth-gguf-q8|llamacpp|sglang
+inkling-2-mini|sglang|vllm
+amazon-ergo-mxfp4|vllm|sglang
+deepseek-v4.1-flash-1214|vllm|sglang
+RUNTIMES
+
 printf 'PASS: %d profile checks\n' "$tests_run"

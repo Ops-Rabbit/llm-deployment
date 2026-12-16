@@ -352,7 +352,7 @@ if [[ "$RUNTIME" == "sglang" ]] && port_is_listening 127.0.0.1 "$INTERNAL_PORT";
   managed_backend=false
   if command_exists docker &&
     docker port opsrabbit-llm-server "${INTERNAL_PORT}/tcp" 2>/dev/null |
-      grep -qx "127.0.0.1:${INTERNAL_PORT}"; then
+      grep -Fx "127.0.0.1:${INTERNAL_PORT}" >/dev/null; then
     managed_backend=true
   fi
   [[ "$managed_backend" == "true" ]] ||
@@ -408,7 +408,7 @@ if [[ "$docker_preexisting" != "true" ]]; then
 fi
 missing_packages=()
 for package_name in "${base_packages[@]}"; do
-  if ! dpkg-query -W -f='${Status}' "$package_name" 2>/dev/null | grep -q '^install ok installed$'; then
+  if ! dpkg-query -W -f='${Status}' "$package_name" 2>/dev/null | grep -Fx 'install ok installed' >/dev/null; then
     missing_packages+=("$package_name")
   fi
 done
@@ -480,7 +480,7 @@ RUNTIME_IMAGE=$(docker image inspect --format '{{index .RepoDigests 0}}' "$RUNTI
 log "Verifying that the selected runtime can access the selected GPU configuration."
 if [[ "$RUNTIME" == "llamacpp" ]]; then
   docker run --rm --gpus all "$RUNTIME_IMAGE" --list-devices 2>&1 |
-    grep -Fq 'CUDA' ||
+    grep -F 'CUDA' >/dev/null ||
     die "The latest llama.cpp runtime could not detect a CUDA device. A newer NVIDIA driver or a different runtime may be required."
 else
   docker run --rm --gpus all --entrypoint python3 "$RUNTIME_IMAGE" \
