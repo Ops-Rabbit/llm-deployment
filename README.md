@@ -19,6 +19,18 @@ particular GPU product name only when its checkpoint is tied to that hardware.
 
 | Profile | Checkpoint and format | Default runtime | Default hardware floor | Data space | Context | Position |
 | --- | --- | --- | --- | ---: | ---: | --- |
+| `qwen4-35b-a3b-fp8` | Qwen4 FP8, 56.1 GiB | vLLM or SGLang | 1× 79,000 MiB, compute 9.0+, 64 GiB host RAM | 100 GiB | 32,768 | Single H100-class GPU |
+| `qwen4-35b-a3b-bf16` | Qwen4 BF16, 105.9 GiB | vLLM or SGLang | 1× 130,000 MiB, compute 9.0+, 128 GiB host RAM | 160 GiB | 32,768 | Original precision |
+| `qwen4-35b-a3b-nvfp4` | RadixArk NVFP4, 43.7 GiB | SGLang | 1× 31,000 MiB, compute 10.0+, 48 GiB host RAM | 80 GiB | 32,768 | Blackwell with host embedding offload |
+| `qwen4-35b-a3b-unsloth-gguf-q4` | Unsloth `UD-Q4_K_XL`, 33.8 GiB | llama.cpp | 1× 23,000 MiB, 32 GiB host RAM | 60 GiB | 32,768 | Smallest Qwen4 GGUF here |
+| `qwen4-35b-a3b-unsloth-gguf-q6` | Unsloth `UD-Q6_K_XL`, 48.6 GiB | llama.cpp | 1× 31,000 MiB, 48 GiB host RAM | 80 GiB | 32,768 | Higher precision on a 32 GB GPU |
+| `qwen4-35b-a3b-unsloth-gguf-q8` | Unsloth `UD-Q8_K_XL`, 58.0 GiB | llama.cpp | 1× 45,000 MiB, 64 GiB host RAM | 90 GiB | 32,768 | Highest precision Qwen4 GGUF here |
+| `deepseek-v4.1-flash-1214` | DeepSeek 1214, 475.3 GiB | vLLM | 8× 79,000 MiB, compute 9.0+, 512 GiB host RAM | 600 GiB | 32,768 | Engram tables in host RAM |
+| `amazon-ergo-mxfp4` | Amazon Ergo MXFP4, 583.1 GiB | vLLM | 8× 130,000 MiB, compute 9.0+, 256 GiB host RAM | 750 GiB | 32,768 | H200 tensor and expert parallelism |
+| `ling-3.2-flash` | InclusionAI FP8, 535.2 GiB | SGLang or vLLM | 8× 130,000 MiB, compute 9.0+, 256 GiB host RAM | 700 GiB | 32,768 | Native context settings |
+| `inkling-2-small` | Mixed NVFP4/MXFP8, 366.5 GiB | vLLM or SGLang | 4× 170,000 MiB, compute 10.0+, 256 GiB host RAM | 500 GiB | 32,768 | Four Blackwell GPUs |
+| `inkling-2-small-mxfp8` | MXFP8 experts, 580.1 GiB | vLLM or SGLang | 8× 170,000 MiB, compute 10.0+, 256 GiB host RAM | 750 GiB | 32,768 | Higher precision, larger footprint |
+| `inkling-2-mini` | Mixed NVFP4/MXFP8, 18.8 GiB | SGLang | 1× 31,000 MiB, compute 10.0+, 32 GiB host RAM | 45 GiB | 32,768 | Single Blackwell GPU |
 | `glm-5.2-w4afp8` | `PhalaCloud/GLM-5.2-W4AFP8` | SGLang | 8× H100 79,000 MiB | 600 GiB | 131,072 | Community GLM W4AFP8 baseline |
 | `glm-5.2-w4a16` | `lowbitcoffee/GLM-5.2-W4A16` | vLLM | 8× A100 79,000 MiB | 600 GiB | 32,768 | Community GLM W4A16 baseline |
 | `glm-5.3-flash-fp8` | Official native FP8, about 306 GiB | vLLM | 8× 79,000 MiB, 386,000 MiB total, compute 9.0+ | 450 GiB | 32,768 | Official GLM-5.3-Flash baseline |
@@ -42,7 +54,7 @@ particular GPU product name only when its checkpoint is tied to that hardware.
 | `qwen38-unsloth-gguf-q6` | Unsloth Dynamic GGUF Q6, about 24 GB | llama.cpp | 1× 30,000 MiB | 60 GiB | 32,768 | Higher-quality GGUF |
 | `qwen38-unsloth-gguf-q8` | Unsloth Dynamic GGUF Q8, about 31 GB | llama.cpp | 1× 45,000 MiB | 75 GiB | 32,768 | Highest-quality practical GGUF |
 | `qwen38-int4` | Operator-supplied pinned Qwen3.8 AWQ/GPTQ W4A16 | vLLM; SGLang optional | 1× 23,000 MiB, compute 7.5+ | 60 GiB | 32,768 | Format support pending a trusted built-in checkpoint |
-| `deepseek-v4-flash-0731` | Official 0731 mixed FP4/FP8 checkpoint with DSpark weights, about 167 GB | SGLang; vLLM optional | 4× 130,000 MiB, compute 9.0+ | 250 GiB | 32,768 | Preferred DeepSeek profile |
+| `deepseek-v4-flash-0731` | Official 0731 mixed FP4/FP8 checkpoint with DSpark weights, about 167 GB | SGLang; vLLM optional | 4× 130,000 MiB, compute 9.0+ | 250 GiB | 32,768 | Preferred V4 profile |
 | `deepseek-v4-flash-0423` | Official preview mixed FP4/FP8 checkpoint, about 160 GB | SGLang; vLLM optional | 8× 79,000 MiB, compute 9.0+ | 240 GiB | 32,768 | Verified H100-class compatibility path |
 | `deepseek-v4.1-flash-1017` | Official 1017 mixed MXFP4/MXFP8 checkpoint | vLLM | 8× 79,000 MiB, compute 9.0+, 512 GiB host RAM | 600 GiB | 32,768 | V4.1 with Engram tables offloaded to host RAM |
 | `deepseek-v4-flash-0731-unsloth-gguf-q2` | Unsloth sharded GGUF Q2, about 96.8 GB | llama.cpp | 1× 15,000 MiB plus 128 GiB host RAM | 140 GiB | 32,768 | Lowest-memory DeepSeek test profile |
@@ -56,7 +68,54 @@ List the profiles present in the checked-out release:
 ./install.sh --list-profiles
 ```
 
-The eight profiles above for full GLM-5.3, Kimi K3.1 Pro, MiniMax M3.1 Flash,
+### Choosing a December 2026 profile
+
+The first runtime in each row is the default. Select an alternate listed runtime
+with `--runtime`. The hardware floors are conservative preflight settings.
+The twelve new profiles start at 32,768 tokens with speculative decoding off.
+They still need validation on matching hardware before production use.
+
+- **Qwen4** — Start with [FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
+  or use [BF16](https://huggingface.co/Qwen/Qwen4-35B-A3B) for original weights.
+  Both use the dedicated Qwen4 parsers and images from the
+  [vLLM recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B) and
+  [SGLang cookbook](https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen4-35B-A3B).
+  The [RadixArk NVFP4](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4)
+  profile moves the embedding table to host RAM and caps the SGLang token pool at 32,768.
+  These three profiles enable `--trust-remote-code` for the pinned Qwen4 tokenizer.
+- **Qwen4 GGUF** — Each [Unsloth quantization](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
+  downloads two shards. The second holds the embedding table. llama.cpp opens
+  the first shard, memory-maps the weights and keeps the table on CPU.
+  Use fast local storage to reduce delays when reading uncached pages. The profiles serve text and tools
+  without a vision projector. See [Unsloth's launch and quality results](https://unsloth.ai/docs/models/qwen4).
+- **Inkling 2** — [Mini](https://docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling-2-Mini)
+  targets one GPU. [Small](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small)
+  uses four and [Small MXFP8](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small-MXFP8)
+  uses eight. On both Small profiles, keep SGLang's expert parallel size equal
+  to the GPU count. The [SGLang recipes](https://docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling-2-Small)
+  use the `inkling2` tool parser. vLLM uses `inkling`.
+- **DeepSeek** — The [1214 checkpoint](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214)
+  uses the [vLLM H100 configuration](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash?hardware=h100&variant=fp8_1214)
+  with CPU offload. Use `deepseek-v4.1-flash-1017` to reproduce the older deployment.
+- **Amazon Ergo** — The [MXFP4 checkpoint](https://huggingface.co/Amazon-FMR/Ergo)
+  uses the [dedicated vLLM image](https://recipes.vllm.ai/Amazon-FMR/Ergo?hardware=h200&strategy=single_node_tep)
+  for eight H200-class GPUs. Review the Amazon Ergo Open-Weights License before use.
+- **Ling 3.2 Flash** — Both runtimes enable `--trust-remote-code` for the pinned
+  config and processor. The [model card](https://huggingface.co/inclusionAI/Ling-3.2-flash)
+  describes longer contexts. The profile keeps the native rotary embeddings
+  and leaves context extension disabled. Ling 3.1 remains available separately.
+
+For example, check a single GPU host before installing Qwen4. Substitute the
+same profile name in both commands to select a different checkpoint.
+
+```bash
+./install.sh --profile qwen4-35b-a3b-fp8 --data-dir /mnt/llm-data --check-only
+sudo ./install.sh --profile qwen4-35b-a3b-fp8 --data-dir /mnt/llm-data
+```
+
+### Earlier profiles and runtime defaults
+
+The profiles for full GLM-5.3, Kimi K3.1 Pro, MiniMax M3.1 Flash,
 Ling 3.1 Flash 1019, MiMo V2.6 Pro MOPD, Step 5 Preview, Muse Spark Open, and
 DeepSeek V4.1 Flash 1017 use single-node configurations adapted from the
 [GLM SGLang cookbook](https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.3),
@@ -158,7 +217,7 @@ Checkpoint details and published sizes are available from the
 [official FP8 model](https://huggingface.co/Qwen/Qwen3.8-27B-FP8), and
 [Unsloth Qwen3.8 guide](https://unsloth.ai/models/qwen3.8-27b).
 
-The DeepSeek native profiles configure the dedicated DeepSeek-V4 reasoning,
+The DeepSeek V4 native profiles configure the dedicated DeepSeek-V4 reasoning,
 tool-call, and tokenizer modes required by the model's non-Jinja message
 encoding. The 0731 checkpoint is preferred for its stronger agent behavior;
 the unversioned official checkpoint is commonly called 0423 and remains the
@@ -184,10 +243,9 @@ and [Unsloth 0731 GGUF repository](https://huggingface.co/unsloth/DeepSeek-V4-Fl
 The host must already have:
 
 - Ubuntu 24.04 LTS on x86_64.
-- A working NVIDIA driver. Current SGLang images require 580.82.07 or newer,
-  current vLLM images require 580.95.05 or newer, and the current CUDA 12
-  llama.cpp image requires 570.26.00 or newer. The installer also executes a
-  real CUDA visibility check inside the freshly pulled image.
+- A working NVIDIA driver. The installer checks for at least 580.82.07
+  with SGLang, 580.95.05 with vLLM, or 570.26.00 with llama.cpp. It also checks
+  CUDA visibility inside the freshly pulled image.
 - An existing mounted data directory meeting the selected profile. The installer
   creates cache subdirectories but never formats, partitions, or mounts a disk.
   The directory and every ancestor must be canonical paths owned by root and
@@ -288,7 +346,7 @@ sudo ./install.sh --profile qwen38-flash-next-unsloth-gguf-iq4 \
   --data-dir /mnt/llm-data
 ```
 
-Install the preferred native DeepSeek release or its broadly compatible Q4
+Install the preferred native DeepSeek V4 release or its broadly compatible Q4
 GGUF profile:
 
 ```bash
@@ -410,11 +468,10 @@ that checkpoint is rejected. A custom model can still combine
 `--profile glm-5.2-w4a16` with its own pinned revision and runtime when the
 operator has verified that combination.
 
-At the time of this release, the latest SGLang image uses CUDA 13.0.1 and needs
-NVIDIA driver 580.82.07 or newer, while the latest vLLM image uses CUDA 13.0.2
-and needs driver 580.95.05 or newer. Because `latest` can move, the installer
-also verifies real GPU access inside the image and fails before creating the
-service if a newer image is incompatible with the host driver.
+A runtime image may require a newer driver than the installer's preflight
+minimum. The installer checks GPU access inside the selected image before it
+creates the service. Check the image requirements when changing profiles or
+refreshing a runtime tag.
 
 If Docker Engine is already installed, the installer preserves it instead of
 installing Ubuntu's `docker.io` package over it. Existing Docker must use the
@@ -461,6 +518,21 @@ sudo journalctl -u opsrabbit-llm.service -f
 
 The normal health check verifies `/health` and `/v1/models`. The optional chat
 check sends a small completion request.
+
+For a disposable deployment, run the opt-in test from this checkout with
+the installed profile name. It sends three inference requests to the local
+service and can consume GPU capacity. It checks a streamed calculation,
+separate reasoning, a structured tool call and the answer after a simulated
+tool result. It never executes the requested tool.
+
+```bash
+sudo ./tests/live_profile_test.sh qwen4-35b-a3b-unsloth-gguf-q4
+```
+
+Repeat for each runtime and quantization under evaluation. Before promoting
+a community quantization, also compare representative task results with the
+original checkpoint. Record the model revision, runtime digest, hardware and
+results. The smoke test alone does not measure model quality or throughput.
 
 To remove the service and proxy while preserving downloaded model data:
 
@@ -540,7 +612,7 @@ future pull requests.
 ## License
 
 The scripts and documentation in this repository are licensed under the
-[Apache License 2.0](LICENSE). GLM, Qwen, DeepSeek, Unsloth checkpoints, and
+[Apache License 2.0](LICENSE). Model checkpoints and
 third-party packages have their own licenses and release-specific terms;
 review and accept those separately before deployment. In particular,
 Qwen3.8-Flash-Next and its Unsloth derivatives use the Qwen Community License
